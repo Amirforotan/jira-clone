@@ -1,0 +1,9 @@
+@font-face {
+  font-family: "Sans-bold";
+  src: url('/fonts/Google/Product-Sans-Bold.ttf');
+}
+
+@font-face {
+  font-family: "Sans-Regular";
+  src: url('/fonts/Google/Product-Sans-Regular.ttf');
+}

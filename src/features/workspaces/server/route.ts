@@ -7,45 +7,57 @@ import { DATABASE_ID, IMAGES_BUCKET_ID, WORKSPACES_ID, APPWRITE_ENDPOINT, APPWRI
 
 import { createWorkspaceSchema } from "../schemas";
 
-const app = new Hono().post(
-  "/",
-  zValidator("form", createWorkspaceSchema),
-  sessionMiddleware,
-  async (c) => {
+const app = new Hono()
+  .get("/", sessionMiddleware, async (c) => {
     const tablesDB = c.get("tablesDB");
-    const storage = c.get("storage");
-    const user = c.get("user");
 
-    const { name, image } = c.req.valid("form");
-
-    let uploadedImageUrl: string | undefined;
-
-    if (image instanceof File) {
-      const file = await storage.createFile({
-        bucketId: IMAGES_BUCKET_ID,
-        fileId: ID.unique(),
-        file: image,
-      });
-
-      uploadedImageUrl =
-        `${APPWRITE_ENDPOINT}/storage/buckets/${IMAGES_BUCKET_ID}/files/${file.$id}/view?project=${APPWRITE_PROJECT_ID}`;
-    }
-
-    const workspace = await tablesDB.createRow({
+    const workspaces = await tablesDB.listRows({
       databaseId: DATABASE_ID,
       tableId: WORKSPACES_ID,
-      rowId: ID.unique(),
-      data: {
-        name,
-        userId: user.$id,
-        imageUrl: uploadedImageUrl,
-      },
     });
 
-    return c.json({
-      data: workspace,
-    });
-  }
-);
+    return c.json({ data: workspaces });
+  })
+
+  .post(
+    "/",
+    zValidator("form", createWorkspaceSchema),
+    sessionMiddleware,
+    async (c) => {
+      const tablesDB = c.get("tablesDB");
+      const storage = c.get("storage");
+      const user = c.get("user");
+
+      const { name, image } = c.req.valid("form");
+
+      let uploadedImageUrl: string | undefined;
+
+      if (image instanceof File) {
+        const file = await storage.createFile({
+          bucketId: IMAGES_BUCKET_ID,
+          fileId: ID.unique(),
+          file: image,
+        });
+
+        uploadedImageUrl =
+          `${APPWRITE_ENDPOINT}/storage/buckets/${IMAGES_BUCKET_ID}/files/${file.$id}/view?project=${APPWRITE_PROJECT_ID}`;
+      }
+
+      const workspace = await tablesDB.createRow({
+        databaseId: DATABASE_ID,
+        tableId: WORKSPACES_ID,
+        rowId: ID.unique(),
+        data: {
+          name,
+          userId: user.$id,
+          imageUrl: uploadedImageUrl,
+        },
+      });
+
+      return c.json({
+        data: workspace,
+      });
+    }
+  );
 
 export default app;

@@ -18,7 +18,7 @@ export default function RootLayout({
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <Providers>
-          <Toaster position="top-right" />
+          <Toaster position="top-center" />
           {children}
         </Providers>
       </body>

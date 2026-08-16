@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 
 import { Toaster } from "@/components/ui/sonner";
@@ -19,7 +20,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <Providers>
           <Toaster position="top-center" />
-          {children}
+          <NuqsAdapter>
+            {children}
+          </NuqsAdapter>
         </Providers>
       </body>
     </html>

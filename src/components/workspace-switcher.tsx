@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { RiAddCircleFill } from "react-icons/ri";
 
+import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import { useGetWorkspaces } from "@/features/workspaces/api/use-get-workspaces";
 import { WorkspaceAvatar } from "@/features/workspaces/components/workspace-avatar";
+import { useCreateWorkspaceModal } from "@/features/workspaces/hooks/use-create-workspace-modal";
 
 import {
   Select,
@@ -17,12 +20,18 @@ import {
 } from "./ui/select";
 
 export const WorkspaceSwitcher = () => {
+  const workspaceId = useWorkspaceId();
+  const router = useRouter();
   const { data: workspaces } = useGetWorkspaces();
+  const { open } = useCreateWorkspaceModal();
 
-  const [value, setValue] = useState<string | null>(null);
+
+  const onSelect = (id: string | null) => {
+    router.push(`/workspaces/${id}`);
+  };
 
   const selectedWorkspace = workspaces?.rows.find(
-    (workspace) => workspace.$id === value
+    (workspace) => workspace.$id === workspaceId
   );
 
   const items =
@@ -38,13 +47,13 @@ export const WorkspaceSwitcher = () => {
           Workspaces
         </p>
 
-        <RiAddCircleFill className="size-4 cursor-pointer text-neutral-500 transition hover:opacity-75" />
+        <RiAddCircleFill onClick={open} className="size-4 cursor-pointer text-neutral-500 transition hover:opacity-75" />
       </div>
 
       <Select
         items={items}
-        value={value}
-        onValueChange={(newValue) => setValue(newValue)}
+        onValueChange={onSelect}
+        value={workspaceId ?? null}
       >
         <SelectTrigger className="w-full bg-neutral-200 p-1 font-medium">
           {selectedWorkspace ? (

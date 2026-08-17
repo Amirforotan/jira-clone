@@ -1,14 +1,20 @@
 "use client";
 
 import z from "zod";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ImageIcon } from "lucide-react";
+import {
+  Check,
+  ImageIcon,
+  Loader,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { DottedSeparator } from "@/components/dotted-separator";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -21,11 +27,13 @@ import {
 
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 import { createWorkspaceSchema } from "../schemas";
 import { useCreateWorkspace } from "../api/use-create-workspace";
@@ -34,11 +42,15 @@ interface CreateWorkspaceFormProps {
   onCancel?: () => void;
 }
 
-export const CreateWorkspaceForm = ({ onCancel }: CreateWorkspaceFormProps) => {
+export const CreateWorkspaceForm = ({
+  onCancel,
+}: CreateWorkspaceFormProps) => {
   const router = useRouter();
   const { mutate, isPending } = useCreateWorkspace();
 
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof createWorkspaceSchema>>({
     resolver: zodResolver(createWorkspaceSchema),
@@ -47,131 +59,285 @@ export const CreateWorkspaceForm = ({ onCancel }: CreateWorkspaceFormProps) => {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof createWorkspaceSchema>) => {
+  const workspaceName = form.watch("name");
+
+  const onSubmit = (
+    values: z.infer<typeof createWorkspaceSchema>
+  ) => {
     const finalValue = {
       ...values,
       image: values.image instanceof File ? values.image : "",
+    };
+
+    mutate(
+      { form: finalValue },
+      {
+        onSuccess: ({ data }) => {
+          form.reset();
+          setImagePreview(null);
+
+          router.push(`/workspaces/${data?.$id}`);
+        },
+      }
+    );
+  };
+
+  const handleImageChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+
+    if (!file) {
+      return;
     }
 
-    mutate({ form: finalValue }, {
-      onSuccess: ({ data }) => {
-        form.reset();
-        router.push(`/workspaces/${data?.$id}`);
+    form.setValue("image", file, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+
+    const previewUrl = URL.createObjectURL(file);
+
+    setImagePreview((previous) => {
+      if (previous) {
+        URL.revokeObjectURL(previous);
       }
+
+      return previewUrl;
     });
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      form.setValue("image", file)
+  const handleRemoveImage = () => {
+    form.setValue("image", undefined, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+
+    setImagePreview((previous) => {
+      if (previous) {
+        URL.revokeObjectURL(previous);
+      }
+
+      return null;
+    });
+
+    if (inputRef.current) {
+      inputRef.current.value = "";
     }
-  }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
 
   return (
-    <Card className="w-full h-full border-none shadow-none">
-      <CardHeader className="flex p-7">
-        <CardTitle className="text-xl font-bold">
-          Create a new workspace
-        </CardTitle>
+    <Card className="w-full border-none bg-transparent shadow-none">
+      <CardHeader className="px-6 pb-5 pt-6 sm:px-8 sm:pt-8">
+        <div className="space-y-1.5">
+          <CardTitle className="text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">
+            Create a new workspace
+          </CardTitle>
+
+          <p className="max-w-lg text-sm leading-5 text-neutral-500">
+            Create a workspace to organize your projects, tasks, and
+            team members in one place.
+          </p>
+        </div>
       </CardHeader>
-      <div className="px-7">
-        <DottedSeparator />
-      </div>
-      <CardContent className="p-7">
+
+      <CardContent className="px-6 pb-6 sm:px-8 sm:pb-8">
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <FieldGroup className="gap-y-4">
+          <FieldGroup className="gap-6">
+            {/* Workspace Name */}
             <Controller
               name="name"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={!!fieldState.error}>
-                  <FieldLabel htmlFor="workspace-name">
-                    Workspace Name
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="workspace-name"
-                    placeholder="Enter workspace name"
-                    aria-invalid={!!fieldState.error}
-                  />
-                  <FieldError errors={[fieldState.error]} />
+                  <div className="space-y-1.5">
+                    <FieldLabel htmlFor="workspace-name" className="text-sm font-medium text-neutral-800">
+                      Workspace name
+                    </FieldLabel>
+
+                    <Input
+                      {...field}
+                      id="workspace-name"
+                      autoComplete="off"
+                      disabled={isPending}
+                      placeholder="e.g. Acme Inc."
+                      aria-invalid={!!fieldState.error}
+                      className="h-11 rounded-lg border-neutral-200 bg-white px-3.5 shadow-sm transition-all placeholder:text-neutral-400 focus-visible:border-neutral-400 focus-visible:ring-2 focus-visible:ring-neutral-200"
+                    />
+
+                    <FieldDescription className="text-xs text-neutral-500">
+                      Choose a name that your team will easily
+                      recognize.
+                    </FieldDescription>
+
+                    <FieldError errors={[fieldState.error]} />
+                  </div>
                 </Field>
               )}
             />
+
+            {/* Workspace Icon */}
             <Controller
               control={form.control}
               name="image"
-              render={({ field }) => (
-                <div className="flex flex-col gap-y-2">
-                  <div className="flex items-center gap-x-5">
-                    {field.value ? (
-                      <div className="size-18 relative rounded-md overflow-hidden">
-                        <Image
-                          alt="Logo"
-                          fill
-                          className="object-cover"
-                          src={
-                            field.value instanceof File
-                              ? URL.createObjectURL(field.value)
-                              : field.value
-                          }
-                        />
+              render={({ field }) => {
+                const hasImage = Boolean(field.value || imagePreview);
+
+                return (
+                  <Field>
+                    <div className="space-y-3">
+                      <div>
+                        <FieldLabel className="text-sm font-medium text-neutral-800">
+                          Workspace icon
+                        </FieldLabel>
+
+                        <p className="mt-1 text-xs leading-5 text-neutral-500">
+                          Add an icon to make your workspace easier
+                          to identify.
+                        </p>
                       </div>
-                    ) : (
-                      <Avatar className="size-18">
-                        <AvatarFallback>
-                          <ImageIcon className="size-9 text-neutral-400" />
-                        </AvatarFallback>
-                      </Avatar>
-                    )}
-                    <div className="flex flex-col">
-                      <p className="text-sm">Workspace Icon</p>
-                      <p className="text-sm text-muted-foreground">
-                        JPG, PNG, SVG or JPEG, max 1mb
-                      </p>
-                      <input
-                        className="hidden"
-                        type="file"
-                        accept=".jpg, .png, .jpeg, .svg"
-                        ref={inputRef}
-                        onChange={handleImageChange}
-                        disabled={isPending}
-                      />
-                      <Button
-                        type="button"
-                        disabled={isPending}
-                        variant="teritary"
-                        size="xs"
-                        className="w-fit mt-2"
-                        onClick={() => inputRef.current?.click()}
+
+                      <div
+                        className={cn(
+                          "rounded-xl border border-dashed p-4 transition-colors",
+                          hasImage
+                            ? "border-neutral-200 bg-neutral-50/70"
+                            : "border-neutral-300 bg-neutral-50/50 hover:border-neutral-400 hover:bg-neutral-50"
+                        )}
                       >
-                        Upload Image
-                      </Button>
+                        <div className="flex items-center gap-4">
+                          {/* Preview */}
+                          <div className="relative shrink-0">
+                            {imagePreview ? (
+                              <div className="relative size-16 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+                                <Image
+                                  src={imagePreview}
+                                  alt="Workspace icon preview"
+                                  fill
+                                  unoptimized
+                                  className="object-cover"
+                                />
+                              </div>
+                            ) : (
+                              <Avatar className="size-16 rounded-xl border border-neutral-200 bg-white shadow-sm">
+                                <AvatarFallback className="rounded-xl bg-neutral-100">
+                                  <ImageIcon className="size-7 text-neutral-400" />
+                                </AvatarFallback>
+                              </Avatar>
+                            )}
+
+                            {hasImage && (
+                              <div className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border-2 border-white bg-emerald-500">
+                                <Check className="size-3 text-white" />
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Upload content */}
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-neutral-800">
+                              {workspaceName || "Workspace icon"}
+                            </p>
+
+                            <p className="mt-0.5 text-xs text-neutral-500">
+                              JPG, PNG or SVG · Max 1 MB
+                            </p>
+
+                            <div className="mt-3 flex flex-wrap items-center gap-2">
+                              <input
+                                ref={inputRef}
+                                type="file"
+                                accept="image/jpeg,image/png,image/svg+xml"
+                                className="hidden"
+                                onChange={handleImageChange}
+                                disabled={isPending}
+                              />
+
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                disabled={isPending}
+                                onClick={() =>
+                                  inputRef.current?.click()
+                                }
+                                className="h-8 rounded-md px-3 text-xs font-medium"
+                              >
+                                <Upload className="mr-1.5 size-3.5" />
+                                {hasImage
+                                  ? "Change image"
+                                  : "Upload image"}
+                              </Button>
+
+                              {hasImage && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={isPending}
+                                  onClick={handleRemoveImage}
+                                  className="h-8 rounded-md px-3 text-xs font-medium text-neutral-500 hover:bg-red-50 hover:text-red-600"
+                                >
+                                  <Trash2 className="mr-1.5 size-3.5" />
+                                  Remove
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              )}
+                  </Field>
+                );
+              }}
             />
           </FieldGroup>
-          <DottedSeparator className="py-7" />
-          <div className="flex items-center justify-between">
-            <Button
-              type="button"
-              size="lg"
-              variant="secondary"
-              onClick={onCancel}
-              disabled={isPending}
+
+          {/* Actions */}
+          <div className="mt-7 border-t border-neutral-200 pt-5">
+            <div
+              className={cn(
+                "flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end",
+                !onCancel && "sm:justify-end"
+              )}
             >
-              Cancel
-            </Button>
-            <Button
-              disabled={isPending}
-              type="submit"
-              size="lg"
-            >
-              Create Workspace
-            </Button>
+              {onCancel && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="lg"
+                  onClick={onCancel}
+                  disabled={isPending}
+                  className="h-10 w-full rounded-lg text-neutral-600 sm:w-auto"
+                >
+                  Cancel
+                </Button>
+              )}
+
+              <Button
+                type="submit"
+                size="lg"
+                disabled={isPending}
+                className="h-10 w-full rounded-lg px-5 sm:w-auto"
+              >
+                {isPending ? (
+                  <>
+                    <Loader className="mr-2 size-4 animate-spin" />
+                    Creating workspace...
+                  </>
+                ) : (
+                  "Create workspace"
+                )}
+              </Button>
+            </div>
           </div>
         </form>
       </CardContent>

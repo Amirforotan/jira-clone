@@ -1,11 +1,10 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { Client, Query, Account, TablesDB } from "node-appwrite";
+import { Query } from "node-appwrite";
 
 import { getMember } from "@/features/members/utils";
-import { AUTH_COOKIE } from "../auth/constants";
 
+import { createSessionClient } from "@/lib/appwrite";
 import {
   DATABASE_ID,
   MEMBERS_ID,
@@ -17,20 +16,7 @@ import { Workspace } from "./types";
 
 export const getWorkspaces = async () => {
   try {
-    const client = new Client()
-      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
-      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT!);
-
-    const session = (await cookies()).get(AUTH_COOKIE);
-
-    if (!session) {
-      return { rows: [], total: 0 };
-    }
-
-    client.setSession(session.value);
-
-    const tablesDB = new TablesDB(client);
-    const account = new Account(client);
+    const { tablesDB, account } = await createSessionClient();
 
     const user = await account.get();
 
@@ -73,18 +59,8 @@ export const getWorkspace = async ({
   workspaceId,
 }: GetWorkspaceProps) => {
   try {
-    const client = new Client()
-      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
-      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT!);
+    const { tablesDB, account } = await createSessionClient();
 
-    const session = (await cookies()).get(AUTH_COOKIE);
-
-    if (!session) return null;
-
-    client.setSession(session.value);
-
-    const tablesDB = new TablesDB(client);
-    const account = new Account(client);
     const user = await account.get();
 
     const member = await getMember({

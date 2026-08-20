@@ -6,7 +6,13 @@ export const createWorkspaceSchema = z.object({
     z.instanceof(File),
     z.string().transform((value) => value === "" ? undefined : value)
   ])
-  .optional(),
+    .optional(),
 
 });
 
+export const editWorkspaceSchema = z.object({
+  name: z.string().trim().min(1, "Must be 1 or more characters").optional(),
+  image: z.union([z.instanceof(File), z.string(),
+  ])
+    .optional(),
+});

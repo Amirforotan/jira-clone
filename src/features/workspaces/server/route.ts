@@ -107,7 +107,7 @@ const app = new Hono()
           role: MemberRole.ADMIN,
         },
       });
-      
+
       return c.json({ data: workspace, });
     }
   )
@@ -218,6 +218,93 @@ const app = new Hono()
       return c.json({
         data: workspace,
       });
+    }
+  )
+
+  .delete(
+    "/:workspaceId",
+    sessionMiddleware,
+    async (c) => {
+      const tablesDB = c.get("tablesDB");
+      const storage = c.get("storage");
+      const user = c.get("user");
+
+      const { workspaceId } = c.req.param();
+
+      /*
+       * Check if current user is an ADMIN of the workspace
+       */
+      const member = await getMember({
+        tablesDB,
+        workspaceId,
+        userId: user.$id,
+      });
+
+      if (!member || member.role !== MemberRole.ADMIN) {
+        return c.json({ error: "Unauthorized" }, 401);
+      }
+
+      /*
+       * Get current workspace
+       */
+      const workspace = await tablesDB.getRow({
+        databaseId: DATABASE_ID,
+        tableId: WORKSPACES_ID,
+        rowId: workspaceId,
+      });
+
+      /*
+       * Delete workspace image from Storage
+       */
+      const imageFileId = getFileIdFromUrl(workspace.imageUrl);
+
+      if (imageFileId) {
+        try {
+          await storage.deleteFile({
+            bucketId: IMAGES_BUCKET_ID,
+            fileId: imageFileId,
+          });
+        } catch (error) {
+          console.error(
+            "Failed to delete workspace image:",
+            error
+          );
+        }
+      }
+
+      /*
+       * Get all members of this workspace
+       */
+      const workspaceMembers = await tablesDB.listRows({
+        databaseId: DATABASE_ID,
+        tableId: MEMBERS_ID,
+        queries: [
+          Query.equal("workspaceId", workspaceId),
+        ],
+      });
+
+
+      /*
+       * Delete all members of this workspace
+       */
+      for (const workspaceMember of workspaceMembers.rows) {
+        await tablesDB.deleteRow({
+          databaseId: DATABASE_ID,
+          tableId: MEMBERS_ID,
+          rowId: workspaceMember.$id
+        })
+      }
+
+      /*
+       * Delete workspace from TablesDB
+       */
+      await tablesDB.deleteRow({
+        databaseId: DATABASE_ID,
+        tableId: WORKSPACES_ID,
+        rowId: workspaceId,
+      });
+
+      return c.json({ data: { $id: workspaceId } });
     }
   );
 

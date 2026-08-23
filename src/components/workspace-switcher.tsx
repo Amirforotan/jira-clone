@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RiAddCircleFill } from "react-icons/ri";
 
@@ -16,7 +15,6 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
-  SelectValue,
 } from "./ui/select";
 
 export const WorkspaceSwitcher = () => {
@@ -57,7 +55,7 @@ export const WorkspaceSwitcher = () => {
       >
         <SelectTrigger className="w-full bg-neutral-200 p-1 font-medium">
           {selectedWorkspace ? (
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <WorkspaceAvatar
                 name={selectedWorkspace.name}
                 image={selectedWorkspace.imageUrl}
@@ -83,9 +81,12 @@ export const WorkspaceSwitcher = () => {
                 key={workspace.$id}
                 value={workspace.$id}
               >
-                <div className="flex justify-start items-center gap-3 font-medium">
-                  <WorkspaceAvatar name={workspace.name} image={workspace.imageUrl} />
-                  <span className="truncate">{workspace.name}</span>
+                <div className="flex min-w-0 w-full items-center gap-3 font-medium">
+                  <WorkspaceAvatar
+                    name={workspace.name}
+                    image={workspace.imageUrl}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{workspace.name}</span>
                 </div>
               </SelectItem>
             ))}

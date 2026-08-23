@@ -135,7 +135,7 @@ export const CreateWorkspaceForm = ({
   }, [imagePreview]);
 
   return (
-    <Card className="w-full border-none bg-transparent shadow-none">
+    <Card className="w-full h-full border-none shadow-none">
       <CardHeader className="px-6 pb-5 pt-6 sm:px-8 sm:pt-8">
         <div className="space-y-1.5">
           <CardTitle className="text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">

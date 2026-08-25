@@ -71,13 +71,9 @@ export const DangerZone = ({
                   <h3 className="text-sm font-semibold text-red-900">
                     Danger Zone
                   </h3>
-
-                  <Badge className="bg-white border-red-200 px-2 py-0.5 text-[10px] uppercase" variant="destructive">
-                    Permanent action
-                  </Badge>
                 </div>
 
-                <p className="mt-1 text-xs leading-5 text-red-700/80 sm:text-sm">
+                <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground sm:text-sm">
                   Actions in this section can permanently affect your
                   workspace and its data.
                 </p>

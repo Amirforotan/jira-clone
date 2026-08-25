@@ -37,6 +37,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 import { editWorkspaceSchema } from "../schemas";
 import { useEditWorkspace } from "../api/use-update-workspace";
+import { InviteCodeZone } from "./invite-code-zone";
 import { DangerZone } from "./danger-zone";
 
 interface EditWorkspaceFormProps {
@@ -45,6 +46,7 @@ interface EditWorkspaceFormProps {
     $id: string;
     name: string;
     imageUrl: string;
+    inviteCode: string;
   };
 }
 
@@ -370,6 +372,13 @@ export const EditWorkspaceForm = ({
           </form>
         </CardContent>
       </Card>
+
+      <InviteCodeZone
+        workspaceId={initialValues.$id}
+        inviteCode={initialValues.inviteCode}
+        disabled={isPending}
+      />
+
       {/* Danger Zone */}
       <DangerZone
         workspaceId={initialValues.$id}

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { getCurrent } from "@/features/auth/queries.ts";
+import { getCurrent } from "@/features/auth/queries";
 import { getWorkspace } from "@/features/workspaces/queries";
 import { EditWorkspaceForm } from "@/features/workspaces/components/edit-workspace-form";
 
@@ -36,6 +36,7 @@ const WorkspaceIdSettingsPage = async ({
           $id: workspace.$id,
           name: workspace.name,
           imageUrl: workspace.imageUrl ?? "",
+          inviteCode: workspace.inviteCode,
         }}
       />
     </div>

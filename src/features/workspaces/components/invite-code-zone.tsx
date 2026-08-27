@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useResetInviteCode } from "../api/use-reset-invite-code";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 
 interface InviteCodeZoneProps {
   workspaceId: string;
@@ -251,7 +252,7 @@ export const InviteCodeZone = ({
             </section>
 
             {/* Divider */}
-            <div aria-hidden="true" className="h-px bg-border/60" />
+            <Separator />
 
             {/* Current code */}
             <section

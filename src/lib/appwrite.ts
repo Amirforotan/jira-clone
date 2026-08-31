@@ -4,6 +4,7 @@ import {
   Client,
   Account,
   TablesDB,
+  Users,
 } from "node-appwrite"
 import { cookies } from "next/headers";
 
@@ -42,5 +43,8 @@ export async function createAdminClient() {
     get account() {
       return new Account(client);
     },
+    get users() {
+      return new Users(client);
+    }
   };
 };

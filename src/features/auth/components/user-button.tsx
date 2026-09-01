@@ -170,7 +170,7 @@ export const UserButton = () => {
           </DropdownMenuItem>
 
           <DropdownMenuItem
-            className="groupflex h-autocursor-pointeritems-centerrounded-lgpx-2.5 py-2.5outline-nonetransition-colorsfocus:bg-neutral-100data-highlighted:bg-neutral-100"
+            className="group flex h-auto cursor-pointer items-center rounded-lg px-2.5 py-2.5 outline-none transition-colors focus:bg-neutral-100 data-highlighted:bg-neutral-100"
           >
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-600 transition-colors group-hover:bg-white group-hover:shadow-sm">
               <ShieldCheck className="size-4" />

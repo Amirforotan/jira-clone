@@ -5,6 +5,7 @@ import {
   ShieldCheckIcon,
   Trash2Icon,
   UserRoundIcon,
+  CrownIcon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,8 @@ type WorkspaceMemberRowProps = {
   name: string;
   email: string;
   role: MemberRole;
+  isOwner: boolean;
+  canManage: boolean;
   isUpdating: boolean;
   isDeleting: boolean;
   onRoleChange: (
@@ -40,6 +43,8 @@ export const MemberRow = ({
   name,
   email,
   role,
+  isOwner,
+  canManage,
   isUpdating,
   isDeleting,
   onRoleChange,
@@ -61,21 +66,30 @@ export const MemberRow = ({
             {name}
           </p>
 
+          {/* Desktop Role Badge */}
           <Badge
             variant="outline"
             className={
-              isAdmin
-                ? "hidden shrink-0 gap-1 border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 hover:bg-blue-50 sm:inline-flex"
-                : "hidden shrink-0 gap-1 border-border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-muted/60 sm:inline-flex"
+              isOwner
+                ? "hidden shrink-0 gap-1 border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 hover:bg-amber-50 sm:inline-flex"
+                : isAdmin
+                  ? "hidden shrink-0 gap-1 border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 hover:bg-blue-50 sm:inline-flex"
+                  : "hidden shrink-0 gap-1 border-border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-muted/60 sm:inline-flex"
             }
           >
-            {isAdmin ? (
+            {isOwner ? (
+              <CrownIcon className="size-3" />
+            ) : isAdmin ? (
               <ShieldCheckIcon className="size-3" />
             ) : (
               <UserRoundIcon className="size-3" />
             )}
 
-            {isAdmin ? "Administrator" : "Member"}
+            {isOwner
+              ? "Owner"
+              : isAdmin
+                ? "Admin"
+                : "Member"}
           </Badge>
         </div>
 
@@ -84,75 +98,86 @@ export const MemberRow = ({
             {email}
           </p>
 
+          {/* Mobile Role Badge */}
           <Badge
             variant="outline"
             className={
-              isAdmin
-                ? "inline-flex shrink-0 gap-1 border-blue-200 bg-blue-50 px-1.5 py-0 text-[10px] font-medium text-blue-700 hover:bg-blue-50 sm:hidden"
-                : "inline-flex shrink-0 gap-1 border-border bg-muted/60 px-1.5 py-0 text-[10px] font-medium text-muted-foreground hover:bg-muted/60 sm:hidden"
+              isOwner
+                ? "inline-flex shrink-0 gap-1 border-amber-200 bg-amber-50 px-1.5 py-0 text-[10px] font-medium text-amber-700 hover:bg-amber-50 sm:hidden"
+                : isAdmin
+                  ? "inline-flex shrink-0 gap-1 border-blue-200 bg-blue-50 px-1.5 py-0 text-[10px] font-medium text-blue-700 hover:bg-blue-50 sm:hidden"
+                  : "inline-flex shrink-0 gap-1 border-border bg-muted/60 px-1.5 py-0 text-[10px] font-medium text-muted-foreground hover:bg-muted/60 sm:hidden"
             }
           >
-            {isAdmin ? (
+            {isOwner ? (
+              <CrownIcon className="size-2.5" />
+            ) : isAdmin ? (
               <ShieldCheckIcon className="size-2.5" />
             ) : (
               <UserRoundIcon className="size-2.5" />
             )}
 
-            {isAdmin ? "Admin" : "Member"}
+            {isOwner
+              ? "Owner"
+              : isAdmin
+                ? "Admin"
+                : "Member"}
           </Badge>
         </div>
       </div>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="shrink-0 text-muted-foreground hover:text-foreground"
-              aria-label={`Actions for ${name}`}
-            />
-          }
-        >
-          <MoreHorizontalIcon className="size-5" />
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent
-          align="end"
-          className="w-52"
-        >
-          <DropdownMenuItem
-            disabled={isUpdating || isAdmin}
-            onClick={() =>
-              onRoleChange(id, MemberRole.ADMIN)
+      {canManage && (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="shrink-0 text-muted-foreground hover:text-foreground"
+                aria-label={`Actions for ${name}`}
+              />
             }
           >
-            <ShieldCheckIcon className="mr-2 size-4" />
-            Make administrator
-          </DropdownMenuItem>
+            <MoreHorizontalIcon className="size-5" />
+          </DropdownMenuTrigger>
 
-          <DropdownMenuItem
-            disabled={isUpdating || !isAdmin}
-            onClick={() =>
-              onRoleChange(id, MemberRole.MEMBER)
-            }
+          <DropdownMenuContent
+            align="end"
+            className="w-52"
           >
-            <UserRoundIcon className="mr-2 size-4" />
-            Make member
-          </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={isUpdating || isAdmin}
+              onClick={() =>
+                onRoleChange(id, MemberRole.ADMIN)
+              }
+            >
+              <ShieldCheckIcon className="mr-2 size-4" />
+              Make administrator
+            </DropdownMenuItem>
 
-          <DropdownMenuSeparator />
+            <DropdownMenuItem
+              disabled={isUpdating || !isAdmin}
+              onClick={() =>
+                onRoleChange(id, MemberRole.MEMBER)
+              }
+            >
+              <UserRoundIcon className="mr-2 size-4" />
+              Make member
+            </DropdownMenuItem>
 
-          <DropdownMenuItem
-            disabled={isDeleting}
-            onClick={() => onRemove(id)}
-            className="text-destructive focus:text-destructive"
-          >
-            <Trash2Icon className="mr-2 size-4" />
-            Remove member
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <DropdownMenuSeparator />
+
+            <DropdownMenuItem
+              disabled={isDeleting}
+              onClick={() => onRemove(id)}
+              className="text-destructive focus:text-destructive"
+            >
+              <Trash2Icon className="mr-2 size-4" />
+              Remove member
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </div>
   );
 };

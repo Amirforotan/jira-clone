@@ -50,10 +50,45 @@ export const MembersList = () => {
 
   const members = data?.rows ?? [];
 
+  const currentUser = data?.currentUser;
+
+  const currentUserIsOwner =
+    currentUser?.isOwner ?? false;
+
+  const currentUserIsAdmin =
+    currentUser?.role === MemberRole.ADMIN;
+    
+  const canManageMember = (
+    member: typeof members[number]
+  ) => {
+    if (!currentUser) {
+      return false;
+    }
+
+    if (member.isOwner) {
+      return false;
+    }
+
+    if (currentUserIsOwner) {
+      return true;
+    }
+
+    if (
+      currentUserIsAdmin &&
+      member.role === MemberRole.MEMBER
+    ) {
+      return true;
+    }
+
+    return false;
+  };
+
   const filteredMembers = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    if (!query) return members;
+    if (!query) {
+      return members;
+    }
 
     return members.filter(
       (member) =>
@@ -75,7 +110,9 @@ export const MembersList = () => {
   const handleDeleteMember = async (memberId: string) => {
     const ok = await confirm();
 
-    if (!ok) return;
+    if (!ok) {
+      return;
+    }
 
     deleteMember(
       { param: { memberId } },
@@ -93,8 +130,6 @@ export const MembersList = () => {
 
       <CardHeader className="space-y-5 p-5 sm:p-7">
         <div className="flex items-center gap-4">
-          {/* Back Button */}
-
           <Link href={`/workspaces/${workspaceId}`}>
             <Button
               variant="secondary"
@@ -105,8 +140,6 @@ export const MembersList = () => {
               <span>Back</span>
             </Button>
           </Link>
-
-          {/* Title */}
 
           <div className="min-w-0">
             <CardTitle className="flex items-center gap-2 text-xl">
@@ -131,7 +164,9 @@ export const MembersList = () => {
                 <span className="font-semibold text-foreground">
                   {members.length}
                 </span>{" "}
-                {members.length === 1 ? "member" : "members"}
+                {members.length === 1
+                  ? "member"
+                  : "members"}
               </span>
             </div>
 
@@ -169,6 +204,8 @@ export const MembersList = () => {
                   name={member.name}
                   email={member.email}
                   role={member.role}
+                  isOwner={member.isOwner}
+                  canManage={canManageMember(member)}
                   isUpdating={isUpdatingMember}
                   isDeleting={isDeletingMember}
                   onRoleChange={handleUpdateMember}

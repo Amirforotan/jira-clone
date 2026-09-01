@@ -7,6 +7,10 @@ import { client } from "@/lib/rpc"
 type ResponseType = InferResponseType<typeof client.api.members[":memberId"]["$delete"], 200>;
 type RequestType = InferRequestType<typeof client.api.members[":memberId"]["$delete"]>;
 
+type ErrorResponse = {
+  error?: string;
+};
+
 export const useDeleteMember = () => {
   const queryClient = useQueryClient();
 
@@ -19,7 +23,11 @@ export const useDeleteMember = () => {
       const response = await client.api.members[":memberId"]["$delete"]({ param });
 
       if (!response.ok) {
-        throw new Error("Failed to delete member!");
+        const error = (await response.json()) as ErrorResponse;
+
+        throw new Error(
+          error.error ?? "Failed to delete member!"
+        );
       }
 
       return await response.json();
@@ -28,8 +36,8 @@ export const useDeleteMember = () => {
       toast.success("Member deleted!");
       queryClient.invalidateQueries({ queryKey: ["members"] });
     },
-    onError: () => {
-      toast.error("Feild to delete member!");
+    onError: (error) => {
+      toast.error(error.message);
     }
   });
 

@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 
 import { createAdminClient } from "@/lib/appwrite";
-import { DATABASE_ID, MEMBERS_ID } from "@/config";
+import { DATABASE_ID, MEMBERS_ID, WORKSPACES_ID } from "@/config";
 import { sessionMiddleware } from "@/lib/session-middleware";
 
 import { getMember } from "../utils";
@@ -29,27 +29,49 @@ const app = new Hono()
       });
 
       if (!member) {
-        return c.json({ error: "Unauthorized" }, 401);
+        return c.json(
+          {
+            error: "Unauthorized",
+          },
+          401
+        );
       }
+
+      const workspace = await tablesDB.getRow({
+        databaseId: DATABASE_ID,
+        tableId: WORKSPACES_ID,
+        rowId: workspaceId,
+      });
+
+      const currentUserIsOwner =
+        workspace.userId === user.$id;
 
       const members = await tablesDB.listRows({
         databaseId: DATABASE_ID,
         tableId: MEMBERS_ID,
         queries: [
-          Query.equal("workspaceId", workspaceId)
+          Query.equal("workspaceId", workspaceId),
         ],
       });
 
       const populatedMembers = await Promise.all(
         members.rows.map(async (member) => {
-          const user = await users.get(member.userId);
+          const memberUser = await users.get(
+            member.userId
+          );
 
           return {
             ...member,
-            name: user.name,
-            email: user.email,
+            name: memberUser.name,
+            email: memberUser.email,
             role: member.role as MemberRole,
-          }
+            /*
+             * Owner is determined by the workspace,
+             * not by the member role.
+             */
+            isOwner:
+              workspace.userId === member.userId,
+          };
         })
       );
 
@@ -57,6 +79,16 @@ const app = new Hono()
         data: {
           ...members,
           rows: populatedMembers,
+          /*
+           * Information about the current user.
+           *
+           * This allows the UI to determine
+           * which actions should be visible.
+           */
+          currentUser: {
+            role: member.role as MemberRole,
+            isOwner: currentUserIsOwner,
+          },
         },
       });
     }
@@ -77,12 +109,10 @@ const app = new Hono()
         rowId: memberId,
       });
 
-      const allMembersInWorkspace = await tablesDB.listRows({
+      const workspace = await tablesDB.getRow({
         databaseId: DATABASE_ID,
-        tableId: MEMBERS_ID,
-        queries: [
-          Query.equal("workspaceId", memberToDelete.workspaceId)
-        ]
+        tableId: WORKSPACES_ID,
+        rowId: memberToDelete.workspaceId,
       });
 
       const member = await getMember({
@@ -92,15 +122,93 @@ const app = new Hono()
       });
 
       if (!member) {
-        return c.json({ error: "Unauthorized" }, 401);
+        return c.json(
+          { error: "Unauthorized" },
+          401
+        );
       }
 
-      if (member.$id !== memberToDelete.$id && member.role !== MemberRole.ADMIN) {
-        return c.json({ error: "Unauthorized" }, 401);
+      const isOwner =
+        workspace.userId === user.$id;
+
+      const isAdmin =
+        member.role === MemberRole.ADMIN;
+
+      if (!isOwner && !isAdmin) {
+        return c.json(
+          {
+            error:
+              "You do not have permission to remove member",
+          },
+          403
+        );
       }
+
+      const targetIsOwner =
+        workspace.userId === memberToDelete.userId;
+
+      const targetIsAdmin =
+        memberToDelete.role === MemberRole.ADMIN;
+
+      const targetIsCurrentUser =
+        memberToDelete.userId === user.$id;
+
+      if (isOwner && targetIsCurrentUser) {
+        return c.json(
+          {
+            error:
+              "The workspace owner cannot be removed",
+          },
+          403
+        );
+      }
+
+      if (isAdmin && targetIsCurrentUser) {
+        return c.json(
+          {
+            error:
+              "You cannot remove yourself",
+          },
+          403
+        );
+      }
+
+      if (!isOwner && targetIsOwner) {
+        return c.json(
+          {
+            error:
+              "The workspace owner cannot be removed",
+          },
+          403
+        );
+      }
+
+      if (!isOwner && targetIsAdmin) {
+        return c.json(
+          {
+            error:
+              "Only the workspace owner can remove an administrator",
+          },
+          403
+        );
+      }
+
+      const allMembersInWorkspace = await tablesDB.listRows({
+        databaseId: DATABASE_ID,
+        tableId: MEMBERS_ID,
+        queries: [
+          Query.equal("workspaceId", memberToDelete.workspaceId),
+        ],
+      });
 
       if (allMembersInWorkspace.total === 1) {
-        return c.json({ error: "Cannot Delete only Member" }, 400);
+        return c.json(
+          {
+            error:
+              "Cannot delete the only member",
+          },
+          400
+        );
       }
 
       await tablesDB.deleteRow({
@@ -109,7 +217,11 @@ const app = new Hono()
         rowId: memberId,
       });
 
-      return c.json({ data: { $id: memberToDelete.$id } });
+      return c.json({
+        data: {
+          $id: memberToDelete.$id,
+        },
+      });
     }
   )
 
@@ -130,13 +242,14 @@ const app = new Hono()
         rowId: memberId,
       });
 
-      const allMembersInWorkspace = await tablesDB.listRows({
+      const workspace = await tablesDB.getRow({
         databaseId: DATABASE_ID,
-        tableId: MEMBERS_ID,
-        queries: [
-          Query.equal("workspaceId", memberToUpdate.workspaceId)
-        ]
+        tableId: WORKSPACES_ID,
+        rowId: memberToUpdate.workspaceId,
       });
+
+      const isOwner =
+        workspace.userId === user.$id;
 
       const member = await getMember({
         tablesDB,
@@ -148,12 +261,26 @@ const app = new Hono()
         return c.json({ error: "Unauthorized" }, 401);
       }
 
-      if (member.role !== MemberRole.ADMIN) {
-        return c.json({ error: "Unauthorized" }, 401);
+      if (!isOwner) {
+        return c.json({ error: "Only the workspace owner can change member roles" }, 403);
       }
 
-      if (allMembersInWorkspace.total === 1) {
-        return c.json({ error: "Cannot downgrade only Member" }, 400);
+      const targetIsOwner =
+        workspace.userId === memberToUpdate.userId;
+
+      const targetIsCurrentUser =
+        memberToUpdate.userId === user.$id;
+
+      if (targetIsOwner && targetIsCurrentUser) {
+        return c.json({ error: "The workspace owner role cannot be changed" }, 403);
+      }
+
+      if (memberToUpdate.role === role) {
+        return c.json({
+          data: {
+            $id: memberToUpdate.$id,
+          },
+        });
       }
 
       await tablesDB.updateRow({

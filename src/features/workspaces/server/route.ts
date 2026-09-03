@@ -351,7 +351,7 @@ const app = new Hono()
   .post(
     "/:workspaceId/join",
     sessionMiddleware,
-    zValidator("json", z.object({ code: z.string() })),
+    zValidator("json", z.object({ code: z.string().min(1) })),
 
     async (c) => {
       const { workspaceId } = c.req.param();
@@ -367,7 +367,7 @@ const app = new Hono()
       });
 
       if (member) {
-        return c.json({ error: "Already a member" }, 400);
+        return c.json({ error: "You are already a member of this workspace!" }, 400);
       }
 
       const workspace = await tablesDB.getRow<Workspace>({

@@ -93,13 +93,16 @@ export const getWorkspace = async ({
 
 interface GetWorkspaceInfoProps {
   workspaceId: string;
+  inviteCode: string;
 };
 
 export const getWorkspaceInfo = async ({
   workspaceId,
+  inviteCode,
 }: GetWorkspaceInfoProps) => {
   try {
-    const { tablesDB } = await createSessionClient();
+    const { tablesDB, account } = await createSessionClient();
+    const user = await account.get();
 
     const workspace = await tablesDB.getRow<Workspace>({
       databaseId: DATABASE_ID,
@@ -107,10 +110,41 @@ export const getWorkspaceInfo = async ({
       rowId: workspaceId,
     });
 
+    if (workspace.inviteCode !== inviteCode) {
+      return {
+        status: "invalid-invite" as const,
+      };
+    }
+
+    const [members, currentMember] = await Promise.all([
+      tablesDB.listRows({
+        databaseId: DATABASE_ID,
+        tableId: MEMBERS_ID,
+        queries: [
+          Query.equal("workspaceId", workspaceId),
+        ],
+      }),
+
+      getMember({
+        tablesDB,
+        userId: user.$id,
+        workspaceId,
+      }),
+    ]);
+
     return {
-      name: workspace.name,
+      status: "success" as const,
+      data: {
+        $id: workspace.$id,
+        name: workspace.name,
+        imageUrl: workspace.imageUrl ?? null,
+        memberCount: members.total,
+        isMember: Boolean(currentMember),
+      },
     };
   } catch {
-    return null;
+    return {
+      status: "not-found" as const,
+    };
   }
 };

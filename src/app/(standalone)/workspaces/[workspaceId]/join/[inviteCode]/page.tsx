@@ -15,21 +15,36 @@ const WorkspaceIdJoinPage = async ({
   params,
 }: WorkspaceIdJoinPageProps) => {
   const user = await getCurrent();
-  if (!user) redirect("/sign-in");
 
-  const initialValues = await getWorkspaceInfo({
-    workspaceId: (await params).workspaceId,
+  if (!user) {
+    redirect("/sign-in");
+  }
+
+  const { workspaceId, inviteCode } = await params;
+
+  const result = await getWorkspaceInfo({
+    workspaceId,
+    inviteCode,
   });
 
-  if (!initialValues) {
+  if (result.status === "not-found") {
     redirect("/");
   }
 
   return (
-    <div className="w-full lg:max-w-xl">
-      <JoinWorkspaceForm initialValues={initialValues} />
+    <div className="flex w-full justify-center">
+      <div className="w-full max-w-xl">
+        <JoinWorkspaceForm
+          initialValues={
+            result.status === "success"
+              ? result.data
+              : undefined
+          }
+          invalidInvite={result.status === "invalid-invite"}
+        />
+      </div>
     </div>
   );
-}
+};
 
 export default WorkspaceIdJoinPage;

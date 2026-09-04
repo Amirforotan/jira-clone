@@ -7,6 +7,10 @@ import { client } from "@/lib/rpc"
 type ResponseType = InferResponseType<typeof client.api.workspaces[":workspaceId"]["$delete"], 200>;
 type RequestType = InferRequestType<typeof client.api.workspaces[":workspaceId"]["$delete"]>;
 
+type ErrorResponse = {
+  error?: string;
+};
+
 export const useDeleteWorkspace = () => {
   const queryClient = useQueryClient();
 
@@ -19,18 +23,22 @@ export const useDeleteWorkspace = () => {
       const response = await client.api.workspaces[":workspaceId"]["$delete"]({ param });
 
       if (!response.ok) {
-        throw new Error("Failed to delete workspace!");
+        const error = (await response.json()) as ErrorResponse;
+
+        throw new Error(
+          error.error ?? "Failed to delete workspace!"
+        );
       }
 
       return await response.json();
     },
-    onSuccess: ({data}) => {
+    onSuccess: ({ data }) => {
       toast.success("Workspace deleted!");
       queryClient.invalidateQueries({ queryKey: ["workspaces"] });
       queryClient.invalidateQueries({ queryKey: ["workspaces", data.$id] });
     },
-    onError: () => {
-      toast.error("Feild to delete workspace!");
+    onError: (error) => {
+      toast.error(error.message);
     }
   });
 

@@ -234,26 +234,25 @@ const app = new Hono()
       const { workspaceId } = c.req.param();
 
       /*
-       * Check if current user is an ADMIN of the workspace
-       */
-      const member = await getMember({
-        tablesDB,
-        workspaceId,
-        userId: user.$id,
-      });
-
-      if (!member || member.role !== MemberRole.ADMIN) {
-        return c.json({ error: "Unauthorized" }, 401);
-      }
-
-      /*
-       * Get current workspace
+       * Get workspace
        */
       const workspace = await tablesDB.getRow({
         databaseId: DATABASE_ID,
         tableId: WORKSPACES_ID,
         rowId: workspaceId,
       });
+
+      /*
+       * Only workspace owner can delete the workspace
+       */
+      if (workspace.userId !== user.$id) {
+        return c.json(
+          {
+            error: "Only the workspace owner can delete this workspace"
+          },
+          401
+        )
+      }
 
       /*
        * Delete workspace image from Storage

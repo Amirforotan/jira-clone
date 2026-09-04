@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import { getCurrent } from "@/features/auth/queries";
 import { getWorkspace } from "@/features/workspaces/queries";
+
 import { EditWorkspaceForm } from "@/features/workspaces/components/edit-workspace-form";
+import { WorkspaceView } from "@/features/workspaces/components/workspace-view";
 
 interface WorkspaceIdSettingsPageProps {
   params: Promise<{
@@ -29,14 +31,42 @@ const WorkspaceIdSettingsPage = async ({
     redirect(`/workspaces/${workspaceId}`);
   }
 
+  /*
+   * ADMIN
+   *
+   * Admins can edit workspace information,
+   * manage invite links and access the danger zone.
+   */
+  if (workspace.isAdmin) {
+    return (
+      <div className="w-full lg:max-w-xl">
+        <EditWorkspaceForm
+          initialValues={{
+            $id: workspace.$id,
+            name: workspace.name,
+            imageUrl: workspace.imageUrl,
+            inviteCode: workspace.inviteCode ?? "",
+            isOwner: workspace.isOwner
+          }}
+        />
+      </div>
+    );
+  }
+
+  /*
+   * MEMBER
+   *
+   * Regular members get a read-only view.
+   *
+   * Notice that inviteCode is NOT passed here.
+   */
   return (
     <div className="w-full lg:max-w-xl">
-      <EditWorkspaceForm
-        initialValues={{
+      <WorkspaceView
+        workspace={{
           $id: workspace.$id,
           name: workspace.name,
-          imageUrl: workspace.imageUrl ?? "",
-          inviteCode: workspace.inviteCode,
+          imageUrl: workspace.imageUrl,
         }}
       />
     </div>

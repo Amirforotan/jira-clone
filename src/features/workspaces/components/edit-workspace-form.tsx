@@ -47,6 +47,7 @@ interface EditWorkspaceFormProps {
     name: string;
     imageUrl: string;
     inviteCode: string;
+    isOwner: boolean;
   };
 }
 
@@ -380,10 +381,12 @@ export const EditWorkspaceForm = ({
       />
 
       {/* Danger Zone */}
-      <DangerZone
-        workspaceId={initialValues.$id}
-        disabled={isPending}
-      />
+      {initialValues.isOwner && (
+        <DangerZone
+          workspaceId={initialValues.$id}
+          disabled={isPending}
+        />
+      )}
     </div>
   );
 };

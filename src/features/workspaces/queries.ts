@@ -12,6 +12,7 @@ import {
 } from "@/config";
 
 import { Workspace } from "./types";
+import { MemberRole } from "../members/types/types";
 
 
 export const getWorkspaces = async () => {
@@ -79,12 +80,31 @@ export const getWorkspace = async ({
       rowId: workspaceId,
     });
 
+    const isOwner = workspace.userId === user.$id;
+
+    /*
+     * Only admins should receive the invite code.
+     *
+     * This prevents the read-only/member UI from
+     * receiving invite information unnecessarily.
+     */
+    const isAdmin = member.role === MemberRole.ADMIN;
+
     return {
       $id: workspace.$id,
       name: workspace.name,
       userId: workspace.userId,
-      imageUrl: workspace.imageUrl,
-      inviteCode: workspace.inviteCode,
+      imageUrl: workspace.imageUrl ?? "",
+      role: member.role,
+      isOwner,
+      isAdmin,
+      /*
+       * Invite code is intentionally only exposed
+       * to admins.
+       */
+      inviteCode: isAdmin
+        ? workspace.inviteCode
+        : undefined,
     };
   } catch {
     return null;

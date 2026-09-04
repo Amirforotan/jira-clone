@@ -4,7 +4,6 @@ import { AlertTriangle, Trash2, Loader } from "lucide-react";
 
 import { useConfirm } from "@/hooks/use-confirm";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,

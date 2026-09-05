@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import type {
   FieldErrors,
   UseFormRegister,
 } from "react-hook-form";
-import { LockKeyhole, Mail } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+} from "lucide-react";
 
 import {
   Field,
@@ -28,6 +34,8 @@ export const SignInFields = ({
   register,
   errors,
 }: SignInFieldsProps) => {
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
     <FieldSet>
       <FieldGroup className="gap-5">
@@ -80,12 +88,31 @@ export const SignInFields = ({
 
               <Input
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 placeholder="Enter your password"
-                className="h-11 pl-10"
+                className="h-11 px-10"
                 {...register("password")}
               />
+
+              <button
+                type="button"
+                onClick={() =>
+                  setShowPassword((current) => !current)
+                }
+                aria-label={
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
+                }
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {showPassword ? (
+                  <EyeOff className="size-4" />
+                ) : (
+                  <Eye className="size-4" />
+                )}
+              </button>
             </div>
 
             <FieldError errors={[errors.password]} />

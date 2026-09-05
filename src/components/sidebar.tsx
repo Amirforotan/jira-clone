@@ -1,21 +1,37 @@
 import Link from "next/link";
 import Image from "next/image";
 
-import { Separator } from "./ui/separator";
-
 import { Navigation } from "./navigation";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 
 export const Sidebar = () => {
   return (
-    <aside className="h-full bg-neutral-100 p-4 w-full">
-      <Link href="/">
-        <Image src="/logo.svg" alt="logo" width={164} height={48} />
-      </Link>
-      <Separator className="my-4" />
-      <WorkspaceSwitcher />
-      <Separator className="my-4" />
-      <Navigation />
+    <aside className="flex h-full w-full flex-col border-r bg-sidebar">
+      {/* Header */}
+      <div className="px-4 pt-5">
+        <Link
+          href="/"
+          className="flex h-10 items-center rounded-lg px-2 transition-colors hover:bg-sidebar-accent"
+        >
+          <Image
+            src="/logo.svg"
+            alt="Jira Clone"
+            width={142}
+            height={32}
+            priority
+          />
+        </Link>
+      </div>
+
+      {/* Workspace */}
+      <div className="px-3 pt-7">
+        <WorkspaceSwitcher />
+      </div>
+
+      {/* Navigation */}
+      <div className="mt-7 flex-1 px-3">
+        <Navigation />
+      </div>
     </aside>
   );
-}; 
+};

@@ -7,18 +7,25 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
-const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+const DashboardLayout = ({
+  children,
+}: DashboardLayoutProps) => {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <CreateWorkspaceModal />
-      <div className="flex w-full h-full">
-        <div className="fixed left-0 top-0 hidden lg:block lg:w-66 h-full overflow-y-auto">
+
+      <div className="flex min-h-screen w-full">
+        {/* Desktop Sidebar */}
+        <div className="fixed inset-y-0 left-0 z-40 hidden w-66 lg:block">
           <Sidebar />
         </div>
-        <div className="lg:pl-66 w-full">
-          <div className="mx-auto max-w-screen-2xl h-full">
+
+        {/* Main Content */}
+        <div className="w-full lg:pl-66">
+          <div className="mx-auto flex min-h-screen max-w-screen-2xl flex-col">
             <Navbar />
-            <main className="h-full py-8 px-6 flex flex-col">
+
+            <main className="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8">
               {children}
             </main>
           </div>
@@ -26,6 +33,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       </div>
     </div>
   );
-}
+};
 
 export default DashboardLayout;

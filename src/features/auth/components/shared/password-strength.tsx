@@ -2,7 +2,7 @@
 
 import usePasswordStrength from "../../hooks/use-password-strength";
 
-import { PasswordCheck } from "./password-check";
+import { PasswordCheck } from "../sign-up/password-check";
 
 interface PasswordStrengthProps {
   password: string;

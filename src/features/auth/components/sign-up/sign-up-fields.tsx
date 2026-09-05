@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-import { PasswordField } from "./password-field";
+import { PasswordField } from "../shared/password-field";
 
 interface SignUpFieldsProps {
   register: UseFormRegister<SignUpFormValues>;

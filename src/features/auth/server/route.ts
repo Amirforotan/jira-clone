@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/appwrite";
 import { sessionMiddleware } from "@/lib/session-middleware";
 
 import { AUTH_COOKIE } from "../constants";
-import { loginSchema, registerSchema } from "../schemas";
+import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "../schemas";
 
 const app = new Hono()
   .get(
@@ -75,6 +75,42 @@ const app = new Hono()
       return c.json({ success: true });
     }
   )
+
+  .post(
+    "/forgot-password",
+    zValidator("json", forgotPasswordSchema),
+    async (c) => {
+      const { email } = c.req.valid("json");
+
+      const { account } = await createAdminClient();
+
+      await account.createRecovery({
+        email,
+        url: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
+      });
+
+      return c.json({ success: true });
+    }
+  )
+
+  .post(
+    "/reset-password",
+    zValidator("json", resetPasswordSchema),
+    async (c) => {
+      const { userId, secret, password } = c.req.valid("json");
+
+      const { account } = await createAdminClient();
+
+      await account.updateRecovery({
+        userId,
+        secret,
+        password,
+      });
+
+      return c.json({ success: true });
+    }
+  )
+
   .post("/logout", sessionMiddleware, async (c) => {
     const account = c.get("account")
 

@@ -2,11 +2,14 @@ import { toast } from "sonner";
 import { InferRequestType, InferResponseType } from "hono";
 import { useMutation } from "@tanstack/react-query";
 
-
 import { client } from "@/lib/rpc";
 
 type ResponseType = InferResponseType<typeof client.api.auth["forgot-password"]["$post"]>;
 type RequestType = InferRequestType<typeof client.api.auth["forgot-password"]["$post"]>;
+
+type ErrorResponse = {
+  error?: string;
+};
 
 export const useForgotPassword = () => {
   const mutation = useMutation<
@@ -20,7 +23,11 @@ export const useForgotPassword = () => {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to send reset link!");
+        const error = (await response.json()) as ErrorResponse;
+
+        throw new Error(
+          error.error ?? "Failed to send reset link!"
+        );
       }
 
       return await response.json();
@@ -30,8 +37,8 @@ export const useForgotPassword = () => {
       toast.success("If an account exists for this email, we've sent a password reset link.");
     },
 
-    onError: () => {
-      toast.error("Failed to send password reset link!");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

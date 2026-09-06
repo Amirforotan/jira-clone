@@ -16,6 +16,10 @@ type RequestType = InferRequestType<
   typeof client.api.auth["reset-password"]["$post"]
 >;
 
+type ErrorResponse = {
+  error?: string;
+}
+
 export const useResetPassword = () => {
   const router = useRouter();
 
@@ -31,7 +35,11 @@ export const useResetPassword = () => {
         });
 
       if (!response.ok) {
-        throw new Error("Failed to reset password!");
+        const error = (await response.json()) as ErrorResponse;
+
+        throw new Error(
+          error.error ?? "Failed to reset password!"
+        );
       }
 
       return await response.json();
@@ -43,8 +51,8 @@ export const useResetPassword = () => {
       router.push("/sign-in");
     },
 
-    onError: () => {
-      toast.error("Failed to reset password!");
+    onError: (error) => {
+      toast.error(error.message);
     },
   });
 

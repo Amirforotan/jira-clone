@@ -8,19 +8,28 @@ import { client } from "@/lib/rpc"
 type ResponseType = InferResponseType<typeof client.api.auth.logout["$post"]>;
 type RequestType = InferRequestType<typeof client.api.auth.logout["$post"]>;
 
+type ErrorResponse = {
+  error?: string;
+}
+
 export const useLogout = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
   const mutation = useMutation<
     ResponseType,
-    Error
+    Error,
+    RequestType
   >({
     mutationFn: async () => {
       const response = await client.api.auth.logout["$post"]();
 
       if (!response.ok) {
-        throw new Error("Failed to logout!");
+        const error = (await response.json()) as ErrorResponse;
+
+        throw new Error(
+          error.error ?? "Failed to logout!"
+        );
       }
 
       return await response.json();
@@ -31,8 +40,8 @@ export const useLogout = () => {
       queryClient.invalidateQueries({ queryKey: ["current"] });
       queryClient.invalidateQueries({ queryKey: ["workspaces"] });
     },
-    onError: () => {
-      toast.error("Failed to log out")
+    onError: (error) => {
+      toast.error(error.message);
     }
   });
 

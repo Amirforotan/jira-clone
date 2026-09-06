@@ -8,6 +8,10 @@ import { client } from "@/lib/rpc"
 type ResponseType = InferResponseType<typeof client.api.auth.login["$post"]>;
 type RequestType = InferRequestType<typeof client.api.auth.login["$post"]>;
 
+type ErrorResponse = {
+  error?: string;
+};
+
 export const useLogin = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -21,7 +25,11 @@ export const useLogin = () => {
       const response = await client.api.auth.login["$post"]({ json });
 
       if (!response.ok) {
-        throw new Error("Failed to login!");
+        const error = (await response.json()) as ErrorResponse;
+
+        throw new Error(
+          error.error ?? "Failed to login!"
+        );
       }
 
       return await response.json();
@@ -31,8 +39,8 @@ export const useLogin = () => {
       router.refresh();
       queryClient.invalidateQueries({ queryKey: ["current"] });
     },
-    onError: () => {
-      toast.error("Failed to log in!");
+    onError: (error) => {
+      toast.error(error.message);
     }
   });
 

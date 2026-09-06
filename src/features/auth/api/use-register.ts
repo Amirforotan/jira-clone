@@ -8,6 +8,10 @@ import { client } from "@/lib/rpc"
 type ResponseType = InferResponseType<typeof client.api.auth.register["$post"]>;
 type RequestType = InferRequestType<typeof client.api.auth.register["$post"]>;
 
+type ErrorResponse = {
+  error?: string;
+}
+
 export const useRegister = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -20,8 +24,12 @@ export const useRegister = () => {
     mutationFn: async ({ json }) => {
       const response = await client.api.auth.register["$post"]({ json });
 
-      if(!response.ok) {
-        throw new Error("Failed to register!");
+      if (!response.ok) {
+        const error = (await response.json()) as ErrorResponse;
+
+        throw new Error(
+          error.error ?? "Failed to register!"
+        );
       }
 
       return await response.json();
@@ -31,8 +39,8 @@ export const useRegister = () => {
       router.refresh();
       queryClient.invalidateQueries({ queryKey: ["current"] });
     },
-    onError: () => {
-      toast.success("Failed to register!");
+    onError: (error) => {
+      toast.success(error.message);
     }
   });
 

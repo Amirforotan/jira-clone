@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import { Navigation } from "./navigation";
 import { WorkspaceSwitcher } from "./workspace-switcher";
+import { Projects } from "./projects";
 
 export const Sidebar = () => {
   return (
@@ -29,8 +30,12 @@ export const Sidebar = () => {
       </div>
 
       {/* Navigation */}
-      <div className="mt-7 flex-1 px-3">
+      <div className="px-3 pt-7">
         <Navigation />
+      </div>
+
+      <div className="px-3 pt-7">
+        <Projects />
       </div>
     </aside>
   );

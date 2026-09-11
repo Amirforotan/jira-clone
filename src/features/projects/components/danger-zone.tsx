@@ -1,0 +1,127 @@
+"use client";
+
+import { AlertTriangle, Trash2, Loader } from "lucide-react";
+
+import { useConfirm } from "@/hooks/use-confirm";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+} from "@/components/ui/card";
+
+import { useDeleteProject } from "../api/use-delete-project";
+
+interface DangerZoneProps {
+  projectId: string;
+  disabled?: boolean;
+}
+
+export const DangerZone = ({
+  projectId,
+  disabled = false,
+}: DangerZoneProps) => {
+  const {
+    mutate: deleteProject,
+    isPending: isDeletingProject,
+  } = useDeleteProject();
+
+  const [DeleteDialog, confirmDelete] = useConfirm(
+    "Delete Project?",
+    "This will permanently delete the project and all of its associated data. This action cannot be undone.",
+    "destructive",
+  );
+
+  const handleDelete = async () => {
+    const ok = await confirmDelete();
+
+    if (!ok) {
+      return;
+    }
+
+    deleteProject(
+      {
+        param: { projectId },
+      },
+      {
+        onSuccess: () => {
+          window.location.href = "/";
+        },
+      },
+    );
+  };
+
+  const isDisabled = disabled || isDeletingProject;
+
+  return (
+    <>
+      {DeleteDialog}
+
+      <Card className="w-full overflow-hidden border border-red-200/70 bg-white shadow-none">
+        <CardContent className="p-0">
+          {/* Danger Zone Header */}
+          <div className="border-b border-red-100 px-4 py-4 sm:px-6">
+            <div className="flex items-start gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600">
+                <AlertTriangle className="size-4" />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-semibold text-red-900">
+                    Danger Zone
+                  </h3>
+                </div>
+
+                <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground sm:text-sm">
+                  Actions in this section can permanently affect your
+                  project and its data.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Delete Project */}
+          <div className="p-4 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <h4 className="text-sm font-semibold text-neutral-900">
+                  Delete project
+                </h4>
+
+                <p className="mt-1 text-xs leading-5 text-neutral-500 sm:text-sm">
+                  Permanently delete this project and all of its
+                  associated tasks and data. This
+                  action cannot be undone.
+                </p>
+              </div>
+
+              {/* Action Button Container */}
+              <div className="pt-2 sm:pt-0 sm:shrink-0">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  disabled={isDisabled}
+                  onClick={handleDelete}
+                  className="min-h-9.5 w-full justify-center rounded-lg px-4 text-xs font-medium shadow-sm transition-all hover:shadow-md sm:w-auto sm:text-sm"
+                >
+                  {isDeletingProject ? (
+                    <>
+                      <Loader className="mr-2 size-3.5 animate-spin" />
+                      Deleting project...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="mr-2 size-3.5" />
+                      Delete project
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </>
+  );
+};

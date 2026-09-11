@@ -8,7 +8,7 @@ interface ProjectAvatarProps {
   image?: string;
   name: string;
   className?: string;
-  fallbackClassName: string;
+  fallbackClassName?: string;
 }
 
 export const ProjectAvatar = ({

@@ -60,11 +60,6 @@ export const InviteCodeZone = ({
       {
         param: { workspaceId },
       },
-      {
-        onSuccess: () => {
-          router.refresh();
-        },
-      },
     );
   };
 

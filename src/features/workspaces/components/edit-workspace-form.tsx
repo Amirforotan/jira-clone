@@ -36,7 +36,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 import { editWorkspaceSchema } from "../schemas";
-import { useEditWorkspace } from "../api/use-update-workspace";
+import { useEditWorkspace } from "../api/use-edit-workspace";
 import { InviteCodeZone } from "./invite-code-zone";
 import { DangerZone } from "./danger-zone";
 
@@ -98,12 +98,6 @@ export const EditWorkspaceForm = ({
           });
 
           setImagePreview(data?.imageUrl ?? null);
-
-          router.push(
-            `/workspaces/${data?.$id ?? initialValues.$id}`
-          );
-
-          router.refresh();
         },
       }
     );

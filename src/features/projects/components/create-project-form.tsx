@@ -76,10 +76,10 @@ export const CreateProjectForm = ({
     mutate(
       { form: finalValue },
       {
-        onSuccess: () => {
+        onSuccess: ({ data }) => {
           form.reset();
           setImagePreview(null);
-          // TODO: Redirect to project screen 
+          router.push(`/workspaces/${workspaceId}/projects/${data.$id}`);
         },
       }
     );

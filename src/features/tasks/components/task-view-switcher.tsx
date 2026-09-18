@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react"
+import { useQueryState } from "nuqs";
+import { Loader, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -11,13 +12,47 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs"
 
+import { DataFilters } from "./data-filters";
+
+import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
+
+import { useGetTasks } from "../api/use-get-tasks";
 import { useCreateTaskModal } from "../hooks/use-create-task-modal"
+import { useTaskFilters } from "../hooks/use-task-filters";
 
 export const TaskViewSwitcher = () => {
+  const [{
+    status,
+    assigneeId,
+    projectId,
+    dueDate
+  }] = useTaskFilters();
+
+  const [view, setView] = useQueryState("task-view", {
+    defaultValue: "table",
+  });
+
+  const workspaceId = useWorkspaceId();
   const { open } = useCreateTaskModal();
 
+  const {
+    data: tasks,
+    isLoading: isLoadingTask
+  } = useGetTasks({ 
+    workspaceId,
+    projectId,
+    assigneeId,
+    status,
+    dueDate,
+   });
+
   return (
-    <Tabs className="flex-1 w-full border rounded-lg"
+    <Tabs
+      value={view}
+      onValueChange={(value) => {
+        setView(value);
+      }}
+      className="flex-1 w-full border rounded-lg"
     >
       <div className="h-full flex flex-col overflow-auto p-4">
         <div className="flex flex-col gap-y-2 lg:flex-row justify-between items-center">
@@ -51,21 +86,27 @@ export const TaskViewSwitcher = () => {
           </Button>
         </div>
         <Separator className="my-4" />
-        Data filters
+        <DataFilters />
         <Separator className="my-4" />
-        <>
-          <TabsContent value="table" className="mt-0">
-            Data table
-          </TabsContent>
+        {isLoadingTask ? (
+          <div className="w-full border rounded-lg h-50 flex flex-col items-center justify-center">
+            <Loader className="size-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : (
+          <>
+            <TabsContent value="table" className="mt-0">
+              {JSON.stringify(tasks)}
+            </TabsContent>
 
-          <TabsContent value="kanban" className="mt-0">
-            Data kanban
-          </TabsContent>
+            <TabsContent value="kanban" className="mt-0">
+              {JSON.stringify(tasks)}
+            </TabsContent>
 
-          <TabsContent value="calendar" className="mt-0">
-            Data calendar
-          </TabsContent>
-        </>
+            <TabsContent value="calendar" className="mt-0">
+              {JSON.stringify(tasks)}
+            </TabsContent>
+          </>
+        )}
       </div>
     </Tabs>
   )

@@ -29,8 +29,8 @@ export const DatePicker = ({
   onChange,
   disabled = false,
   error = false,
-  placeholder = "Select a date",
-  dateFormat = "PPP",
+  placeholder = "Due date",
+  dateFormat = "MMM d, yyyy",
   minDate,
   className,
 }: DatePickerProps) => {
@@ -55,8 +55,8 @@ export const DatePicker = ({
             aria-invalid={error}
             data-empty={!value}
             className={cn(
-              "group h-auto min-h-14 w-full justify-between rounded-lg border-neutral-200 bg-white px-3.5 py-2.5 text-left shadow-sm transition-all",
-              "hover:border-neutral-300 hover:bg-neutral-50",
+              "h-9 w-45 justify-start gap-2 rounded-md border-neutral-200 bg-white px-3 text-sm font-normal shadow-none",
+              "hover:bg-neutral-50",
               "focus-visible:border-neutral-400 focus-visible:ring-2 focus-visible:ring-neutral-200",
               "data-[empty=true]:text-neutral-400",
               error &&
@@ -66,36 +66,15 @@ export const DatePicker = ({
           />
         }
       >
-        <div className="flex min-w-0 items-center gap-3">
-          <div
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-md border transition-colors",
-              value
-                ? "border-neutral-200 bg-neutral-50 text-neutral-700"
-                : "border-neutral-200 bg-neutral-50 text-neutral-400 group-hover:text-neutral-600"
-            )}
-          >
-            <CalendarIcon className="size-4" />
-          </div>
+        <CalendarIcon className="size-4 shrink-0 text-neutral-500" />
 
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-neutral-500">
-              Due date
-            </p>
-
-            <p
-              className={cn(
-                "truncate text-sm font-medium",
-                value ? "text-neutral-900" : "text-neutral-400"
-              )}
-            >
-              {value ? format(value, dateFormat) : placeholder}
-            </p>
-          </div>
-        </div>
-
-        <span className="ml-3 shrink-0 text-xs font-medium text-neutral-400 transition-colors group-hover:text-neutral-600">
-          {value ? "Change" : "Select"}
+        <span
+          className={cn(
+            "min-w-0 truncate",
+            value ? "text-neutral-700" : "text-neutral-500"
+          )}
+        >
+          {value ? format(value, dateFormat) : placeholder}
         </span>
       </PopoverTrigger>
 
@@ -103,6 +82,11 @@ export const DatePicker = ({
         side="bottom"
         align="start"
         sideOffset={8}
+        collisionAvoidance={{
+          side: "shift",
+          align: "shift",
+          fallbackAxisSide: "none",
+        }}
         className="w-auto rounded-xl border-neutral-200 bg-white p-0 shadow-lg"
       >
         <Calendar
@@ -110,6 +94,7 @@ export const DatePicker = ({
           selected={value}
           onSelect={onChange}
           disabled={(date) => date < minimumDate}
+          fixedWeeks
         />
       </PopoverContent>
     </Popover>

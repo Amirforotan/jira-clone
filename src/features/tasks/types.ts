@@ -12,6 +12,8 @@ export type Task = Models.Row & {
   name: string;
   status: TaskStatus;
 
+  description: string;
+
   assignee: {
     name: string;
   };
@@ -21,6 +23,7 @@ export type Task = Models.Row & {
     imageUrl: string;
   };
 
+  workspaceId: string;
   assigneeId: string;
   projectId: string;
   position: number;

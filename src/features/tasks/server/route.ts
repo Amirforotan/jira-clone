@@ -194,6 +194,7 @@ const app = new Hono()
         projectId,
         dueDate,
         assigneeId,
+        description,
       } = c.req.valid("json");
 
       const member = await getMember({
@@ -274,8 +275,9 @@ const app = new Hono()
           status,
           workspaceId,
           projectId,
-          dueDate,
+          dueDate: dueDate.toISOString(),
           assigneeId,
+          description,
           position: newPosition,
         },
       });
@@ -283,6 +285,171 @@ const app = new Hono()
       return c.json({
         data: task,
       });
+    }
+  )
+
+  .patch(
+    "/:taskId",
+    sessionMiddleware,
+    zValidator("json", createTaskSchema.partial()),
+    async (c) => {
+      const user = c.get("user");
+      const tablesDB = c.get("tablesDB");
+
+      const {
+        name,
+        status,
+        description,
+        projectId,
+        dueDate,
+        assigneeId,
+      } = c.req.valid("json");
+
+      const { taskId } = c.req.param();
+
+      const existingTask = await tablesDB.getRow<Task>({
+        databaseId: DATABASE_ID,
+        tableId: TASKS_ID,
+        rowId: taskId
+      })
+
+      const member = await getMember({
+        tablesDB,
+        workspaceId: existingTask.workspaceId,
+        userId: user.$id,
+      });
+
+      if (!member) {
+        return c.json(
+          {
+            error: "Unauthorized",
+          },
+          401
+        );
+      }
+
+      const task = await tablesDB.updateRow<Task>({
+        databaseId: DATABASE_ID,
+        tableId: TASKS_ID,
+        rowId: taskId,
+        data: {
+          name,
+          status,
+          projectId,
+          dueDate: dueDate?.toISOString(),
+          assigneeId,
+          description,
+        },
+      });
+
+      return c.json(
+        {
+          data: task,
+        }
+      );
+    }
+  )
+
+  .get(
+    "/:taskId",
+    sessionMiddleware,
+    async (c) => {
+      const currentUser = c.get("user");
+      const tablesDB = c.get("tablesDB");
+      const { users } = await createAdminClient();
+      const { taskId } = c.req.param();
+
+      const task = await tablesDB.getRow<Task>({
+        databaseId: DATABASE_ID,
+        tableId: TASKS_ID,
+        rowId: taskId,
+      });
+
+      const currentMember = await getMember({
+        tablesDB,
+        workspaceId: task.workspaceId,
+        userId: currentUser.$id,
+      });
+
+      if (!currentMember) {
+        return c.json(
+          {
+            error: "Unauthorized"
+          },
+          401
+        )
+      }
+
+      const project = await tablesDB.getRow<Project>({
+        databaseId: DATABASE_ID,
+        tableId: PROJECTS_ID,
+        rowId: task.projectId,
+      });
+
+      const member = await tablesDB.getRow({
+        databaseId: DATABASE_ID,
+        tableId: MEMBERS_ID,
+        rowId: task.assigneeId,
+      });
+
+      const user = await users.get(member.userId);
+
+      const assignee = {
+        ...member,
+        name: user.name,
+        email: user.email,
+      };
+
+      return c.json({
+        data: {
+          ...task,
+          project,
+          assignee,
+        },
+      });
+    }
+  )
+
+  .delete(
+    "/:taskId",
+    sessionMiddleware,
+    async (c) => {
+      const user = c.get("user");
+      const tablesDB = c.get("tablesDB");
+      const { taskId } = c.req.param();
+
+      const task = await tablesDB.getRow<Task>({
+        databaseId: DATABASE_ID,
+        tableId: TASKS_ID,
+        rowId: taskId,
+      });
+
+      const member = await getMember({
+        tablesDB,
+        workspaceId: task.workspaceId,
+        userId: user.$id
+      });
+
+      if (!member) {
+        return c.json(
+          {
+            error: "Unauthorized"
+          },
+          401
+        );
+      }
+
+      await tablesDB.deleteRow({
+        databaseId: DATABASE_ID,
+        tableId: TASKS_ID,
+        rowId: taskId,
+      });
+
+      return c.json(
+        {
+          data: { $id: task.$id }
+        }
+      );
     }
   );
 

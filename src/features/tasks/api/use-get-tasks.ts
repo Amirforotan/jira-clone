@@ -23,7 +23,7 @@ export const useGetTasks = ({
 }: UseGetTasksProps) => {
   const query = useQuery({
     queryKey: [
-      "task",
+      "tasks",
       workspaceId,
       projectId,
       status,

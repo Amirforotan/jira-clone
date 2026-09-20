@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/tabs"
 
 import { DataFilters } from "./data-filters";
+import { DataTable } from "./data-table";
+import { columns } from "./columns"
 
 import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
 
@@ -38,13 +40,13 @@ export const TaskViewSwitcher = () => {
   const {
     data: tasks,
     isLoading: isLoadingTask
-  } = useGetTasks({ 
+  } = useGetTasks({
     workspaceId,
     projectId,
     assigneeId,
     status,
     dueDate,
-   });
+  });
 
   return (
     <Tabs
@@ -95,7 +97,10 @@ export const TaskViewSwitcher = () => {
         ) : (
           <>
             <TabsContent value="table" className="mt-0">
-              {JSON.stringify(tasks)}
+              <DataTable
+                columns={columns}
+                data={tasks?.rows ?? []}
+              />
             </TabsContent>
 
             <TabsContent value="kanban" className="mt-0">

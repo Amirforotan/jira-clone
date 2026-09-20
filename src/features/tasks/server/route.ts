@@ -16,7 +16,7 @@ import { sessionMiddleware } from "@/lib/session-middleware";
 import { createAdminClient } from "@/lib/appwrite";
 
 import { createTaskSchema } from "../schemas";
-import { TaskStatus } from "../types";
+import { Task, TaskStatus } from "../types";
 
 const app = new Hono()
   .get(
@@ -92,7 +92,7 @@ const app = new Hono()
         query.push(Query.search("name", search));
       }
 
-      const tasks = await tablesDB.listRows({
+      const tasks = await tablesDB.listRows<Task>({
         databaseId: DATABASE_ID,
         tableId: TASKS_ID,
         queries: query,
@@ -121,7 +121,7 @@ const app = new Hono()
             tableId: PROJECTS_ID,
             queries: [
               Query.equal("workspaceId", workspaceId),
-              Query.contains("$id", projectIds),
+              Query.equal("$id", projectIds),
             ],
           })
           : { rows: [] };
@@ -133,7 +133,7 @@ const app = new Hono()
             tableId: MEMBERS_ID,
             queries: [
               Query.equal("workspaceId", workspaceId),
-              Query.contains("$id", assigneeIds),
+              Query.equal("$id", assigneeIds),
             ],
           })
           : { rows: [] };
@@ -158,6 +158,10 @@ const app = new Hono()
         const assignee = assignees.find(
           (assignee) => assignee.$id === task.assigneeId,
         );
+
+        if (!project || !assignee) {
+          throw new Error("Invalid task relation");
+        }
 
         return {
           ...task,

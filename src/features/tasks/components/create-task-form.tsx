@@ -24,7 +24,6 @@ import {
   Field,
   FieldDescription,
   FieldError,
-  FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 
@@ -193,6 +192,48 @@ export const CreateTaskForm = ({
                       <FieldDescription className="text-xs text-neutral-500">
                         Choose a clear name that your team will easily
                         recognize.
+                      </FieldDescription>
+
+                      <FieldError errors={[fieldState.error]} />
+                    </div>
+                  </Field>
+                )}
+              />
+
+              {/* Description */}
+              <Controller
+                name="description"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={!!fieldState.error}>
+                    <div className="space-y-1.5">
+                      <FieldLabel
+                        htmlFor="task-description"
+                        className="text-sm font-medium text-neutral-800"
+                      >
+                        Description
+                      </FieldLabel>
+
+                      <textarea
+                        {...field}
+                        id="task-description"
+                        disabled={isPending}
+                        placeholder="Add a description for this task..."
+                        aria-invalid={!!fieldState.error}
+                        rows={5}
+                        className={cn(
+                          "w-full resize-none rounded-lg border border-neutral-200 bg-white px-3.5 py-3 text-sm shadow-sm transition-all",
+                          "placeholder:text-neutral-400",
+                          "hover:border-neutral-300",
+                          "focus-visible:border-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200",
+                          fieldState.error &&
+                          "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20"
+                        )}
+                      />
+
+                      <FieldDescription className="text-xs text-neutral-500">
+                        Add any additional information that may help your team
+                        understand this task.
                       </FieldDescription>
 
                       <FieldError errors={[fieldState.error]} />

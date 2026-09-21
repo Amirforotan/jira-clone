@@ -4,7 +4,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useGetMembers } from "@/features/members/api/use-get-members";
 import { useGetProjects } from "@/features/projects/api/use-get-projects";
 import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
+import { useCreateTaskModal } from "../hooks/use-create-task-modal";
+
 import { CreateTaskForm } from "./create-task-form";
+import { TaskStatus } from "../types";
 
 
 interface CreateTaskFormWrapperProps {
@@ -15,6 +18,7 @@ export const CreateTaskFormWrapper = ({
   onCancel,
 }: CreateTaskFormWrapperProps) => {
   const workspaceId = useWorkspaceId();
+  const { status } = useCreateTaskModal();
 
   const {
     data: projects,
@@ -55,6 +59,9 @@ export const CreateTaskFormWrapper = ({
         onCancel={onCancel}
         projectOptions={projectOptions ?? []}
         memberOptions={memberOptions ?? []}
+        initialValues={{
+          status: status ?? TaskStatus.TODO,
+        }}
       />
     </div>
   );

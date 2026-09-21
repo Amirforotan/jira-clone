@@ -52,6 +52,7 @@ interface CreateTaskFormProps {
     id: string;
     name: string;
   }[];
+  initialValues?: Partial<z.input<typeof createTaskSchema>>;
 }
 
 const statusOptions = [
@@ -81,6 +82,7 @@ export const CreateTaskForm = ({
   onCancel,
   projectOptions,
   memberOptions,
+  initialValues,
 }: CreateTaskFormProps) => {
   const workspaceId = useWorkspaceId();
   const router = useRouter();
@@ -100,6 +102,7 @@ export const CreateTaskForm = ({
       status: TaskStatus.TODO,
       projectId: "",
       description: "",
+      ...initialValues,
     },
   });
 

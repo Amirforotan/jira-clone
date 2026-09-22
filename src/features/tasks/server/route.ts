@@ -451,6 +451,88 @@ const app = new Hono()
         }
       );
     }
+  )
+
+  .post(
+    "/bulk-update",
+    sessionMiddleware,
+    zValidator(
+      "json",
+      z.object({
+        tasks: z.array(
+          z.object({
+            $id: z.string(),
+            status: z.enum(TaskStatus),
+            position: z.number().int().positive().min(1000).max(1_000_000),
+          })
+        )
+      })
+    ),
+    async (c) => {
+      const tablesDB = c.get("tablesDB");
+      const user = c.get("user");
+
+      const { tasks } = await c.req.valid("json");
+
+      const tasksToUpdate = await tablesDB.listRows<Task>({
+        databaseId: DATABASE_ID,
+        tableId: TASKS_ID,
+        queries: [
+          Query.contains("$id", tasks.map((task) => task.$id))
+        ],
+      });
+
+      const workspaceIds = new Set(tasksToUpdate.rows.map(task => task.workspaceId));
+      if (workspaceIds.size !== 1) {
+        return c.json(
+          {
+            error: "All tasks must belong to the same workspace"
+          }
+        )
+      }
+
+      const workspaceId = workspaceIds.values().next().value;
+
+      if (!workspaceId) {
+        throw new Error("Workspace ID is required")
+      }
+
+      const member = await getMember({
+        tablesDB,
+        workspaceId,
+        userId: user.$id
+      });
+
+      if (!member) {
+        return c.json(
+          {
+            error: "Unauthorized"
+          },
+          401
+        )
+      }
+
+      const updatedTask = await Promise.all(
+        tasks.map(async (task) => {
+          const { $id, status, position } = task;
+          return tablesDB.updateRow<Task>({
+            databaseId: DATABASE_ID,
+            tableId: TASKS_ID,
+            rowId: $id,
+            data: {
+              status,
+              position,
+            }
+          });
+        })
+      );
+
+      return c.json(
+        {
+          data: updatedTask
+        }
+      );
+    }
   );
 
 export default app;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import { useQueryState } from "nuqs";
 import { Loader, Plus } from "lucide-react"
 
@@ -20,8 +21,11 @@ import { DataKanban } from "./data-kanban";
 import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
 
 import { useGetTasks } from "../api/use-get-tasks";
+import { useBulkUpdateTask } from "../api/use-bulk-update-task";
 import { useCreateTaskModal } from "../hooks/use-create-task-modal"
 import { useTaskFilters } from "../hooks/use-task-filters";
+
+import { TaskStatus } from "../types";
 
 export const TaskViewSwitcher = () => {
   const [{
@@ -38,6 +42,8 @@ export const TaskViewSwitcher = () => {
   const workspaceId = useWorkspaceId();
   const { open } = useCreateTaskModal();
 
+  const { mutate: bulkUpdate } = useBulkUpdateTask();
+
   const {
     data: tasks,
     isLoading: isLoadingTask
@@ -48,6 +54,18 @@ export const TaskViewSwitcher = () => {
     status,
     dueDate,
   });
+
+  const onKanbanChange = useCallback((
+    tasks: {
+      $id: string;
+      status: TaskStatus;
+      position: number;
+    }[]
+  ) => {
+    bulkUpdate({
+      json: { tasks },
+    })
+  }, [bulkUpdate]);
 
   return (
     <Tabs
@@ -105,7 +123,7 @@ export const TaskViewSwitcher = () => {
             </TabsContent>
 
             <TabsContent value="kanban" className="mt-0">
-              <DataKanban data={tasks?.rows ?? []} />
+              <DataKanban onChange={onKanbanChange} data={tasks?.rows ?? []} />
             </TabsContent>
 
             <TabsContent value="calendar" className="mt-0">

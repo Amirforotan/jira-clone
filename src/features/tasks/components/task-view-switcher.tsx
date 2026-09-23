@@ -17,6 +17,7 @@ import { DataFilters } from "./data-filters";
 import { DataTable } from "./data-table";
 import { columns } from "./columns"
 import { DataKanban } from "./data-kanban";
+import { DataCalendar } from "./data-calendar";
 
 import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
 
@@ -127,7 +128,7 @@ export const TaskViewSwitcher = () => {
             </TabsContent>
 
             <TabsContent value="calendar" className="mt-0">
-              {JSON.stringify(tasks)}
+              <DataCalendar data={tasks?.rows ?? []} />
             </TabsContent>
           </>
         )}

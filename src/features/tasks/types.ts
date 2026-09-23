@@ -1,4 +1,5 @@
 import { Models } from "node-appwrite";
+import { Project } from "../projects/types";
 
 export enum TaskStatus {
   BACKLOG = "BACKLOG",
@@ -18,10 +19,7 @@ export type Task = Models.Row & {
     name: string;
   };
 
-  project: {
-    name: string;
-    imageUrl: string;
-  };
+  project: Project;
 
   workspaceId: string;
   assigneeId: string;

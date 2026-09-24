@@ -57,7 +57,7 @@ export const TaskActions = ({
 
   const onOpenTask = () => {
     router.push(
-      `/workspaces/${workspaceId}/task/${id}`
+      `/workspaces/${workspaceId}/tasks/${id}`
     );
   };
 

@@ -194,44 +194,46 @@ export const DataFilters = ({
       </Select>
 
       {/* Project Id */}
-      <Select
-        value={projectId ?? "all"}
-        onValueChange={onProjectChange}
-      >
-        <SelectTrigger className="w-45">
-          <div className="flex min-w-0 items-center gap-2">
-            <Folder className="size-4 shrink-0" />
-            <SelectValue className="min-w-0 truncate">
-              {projectId === null
-                ? "All Projects"
-                : projectOptions.find((item) => item.value === projectId)?.label}
-            </SelectValue>
-          </div>
-        </SelectTrigger>
+      {!hideProjectFilter && (
+        <Select
+          value={projectId ?? "all"}
+          onValueChange={onProjectChange}
+        >
+          <SelectTrigger className="w-45">
+            <div className="flex min-w-0 items-center gap-2">
+              <Folder className="size-4 shrink-0" />
+              <SelectValue className="min-w-0 truncate">
+                {projectId === null
+                  ? "All Projects"
+                  : projectOptions.find((item) => item.value === projectId)?.label}
+              </SelectValue>
+            </div>
+          </SelectTrigger>
 
-        <SelectContent>
-          <SelectItem value="all">
-            All Projects
-          </SelectItem>
+          <SelectContent>
+            <SelectItem value="all">
+              All Projects
+            </SelectItem>
 
-          <SelectSeparator />
+            <SelectSeparator />
 
-          <SelectGroup>
-            {projectOptions?.map((project) => (
-              <SelectItem
-                key={project.value}
-                value={project.value}
-                className="min-w-0"
-              >
-                <span className="block min-w-0 truncate">
-                  {project.label}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectGroup>
+            <SelectGroup>
+              {projectOptions?.map((project) => (
+                <SelectItem
+                  key={project.value}
+                  value={project.value}
+                  className="min-w-0"
+                >
+                  <span className="block min-w-0 truncate">
+                    {project.label}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectGroup>
 
-        </SelectContent>
-      </Select>
+          </SelectContent>
+        </Select>
+      )}
 
       {/* Due Date */}
       <DatePicker

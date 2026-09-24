@@ -28,7 +28,13 @@ import { useTaskFilters } from "../hooks/use-task-filters";
 
 import { TaskStatus } from "../types";
 
-export const TaskViewSwitcher = () => {
+interface TaskViewSwitcherProps {
+  hideProjectFilter?: boolean;
+}
+
+export const TaskViewSwitcher = ({
+  hideProjectFilter,
+}: TaskViewSwitcherProps) => {
   const [{
     status,
     assigneeId,
@@ -108,7 +114,7 @@ export const TaskViewSwitcher = () => {
           </Button>
         </div>
         <Separator className="my-4" />
-        <DataFilters />
+        <DataFilters hideProjectFilter={hideProjectFilter} />
         <Separator className="my-4" />
         {isLoadingTask ? (
           <div className="w-full border rounded-lg h-50 flex flex-col items-center justify-center">

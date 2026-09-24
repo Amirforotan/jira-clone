@@ -56,7 +56,7 @@ const ProjectIdPage = async ({
           <span>Edit Project</span>
         </Button>
       </div>
-      <TaskViewSwitcher />
+      <TaskViewSwitcher hideProjectFilter />
     </div>
   );
 };

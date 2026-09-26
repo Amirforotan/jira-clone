@@ -26,42 +26,146 @@ const getFileIdFromUrl = (
 };
 
 const app = new Hono()
-  .get("/", sessionMiddleware, async (c) => {
-    const user = c.get("user");
-    const tablesDB = c.get("tablesDB");
+  .get(
+    "/",
+    sessionMiddleware,
+    async (c) => {
+      const user = c.get("user");
+      const tablesDB = c.get("tablesDB");
 
-    const members = await tablesDB.listRows({
-      databaseId: DATABASE_ID,
-      tableId: MEMBERS_ID,
-      queries: [
-        Query.equal("userId", user.$id),
-      ],
-    });
+      const members = await tablesDB.listRows({
+        databaseId: DATABASE_ID,
+        tableId: MEMBERS_ID,
+        queries: [
+          Query.equal("userId", user.$id),
+        ],
+      });
 
-    if (members.total === 0) {
+      if (members.total === 0) {
+        return c.json({
+          data: {
+            rows: [],
+            total: 0,
+          },
+        });
+      }
+
+      const workspaceIds = members.rows.map(
+        (member) => member.workspaceId
+      );
+
+      const workspaces = await tablesDB.listRows({
+        databaseId: DATABASE_ID,
+        tableId: WORKSPACES_ID,
+        queries: [
+          Query.orderDesc("$createdAt"),
+          Query.contains("$id", workspaceIds),
+        ],
+      });
+
+      return c.json({ data: workspaces, });
+    }
+  )
+
+  .get(
+    "/:workspaceId",
+    sessionMiddleware,
+    async (c) => {
+      const user = c.get("user");
+      const tablesDB = c.get("tablesDB");
+      const { workspaceId } = c.req.param();
+
+      const member = await getMember({
+        tablesDB,
+        workspaceId,
+        userId: user.$id,
+      });
+
+      if (!member) {
+        return c.json(
+          {
+            error: "You don't have access to this workspace"
+          },
+          403
+        );
+      }
+
+      const workspace = await tablesDB.getRow<Workspace>({
+        databaseId: DATABASE_ID,
+        tableId: WORKSPACES_ID,
+        rowId: workspaceId,
+      });
+
+      const isOwner = workspace.userId === user.$id;
+      const isAdmin = member.role === MemberRole.ADMIN;
+
       return c.json({
         data: {
-          rows: [],
-          total: 0,
+          $id: workspace.$id,
+          name: workspace.name,
+          imageUrl: workspace.imageUrl ?? "",
+          role: member.role,
+          isOwner,
+          isAdmin,
+          inviteCode: isAdmin
+            ? workspace.inviteCode ?? ""
+            : undefined
         },
       });
     }
+  )
 
-    const workspaceIds = members.rows.map(
-      (member) => member.workspaceId
-    );
+  .get(
+    "/:workspaceId/info/:inviteCode",
+    sessionMiddleware,
+    async (c) => {
+      const user = c.get("user");
+      const tablesDB = c.get("tablesDB");
 
-    const workspaces = await tablesDB.listRows({
-      databaseId: DATABASE_ID,
-      tableId: WORKSPACES_ID,
-      queries: [
-        Query.orderDesc("$createdAt"),
-        Query.contains("$id", workspaceIds),
-      ],
-    });
+      const { workspaceId, inviteCode } = c.req.param();
 
-    return c.json({ data: workspaces, });
-  })
+      const workspace = await tablesDB.getRow<Workspace>({
+        databaseId: DATABASE_ID,
+        tableId: WORKSPACES_ID,
+        rowId: workspaceId,
+      });
+
+      if (workspace.inviteCode !== inviteCode) {
+        return c.json(
+          {
+            error: "Invalid invite code",
+          },
+          400
+        );
+      }
+
+      const [members, currentMember] = await Promise.all([
+        tablesDB.listRows({
+          databaseId: DATABASE_ID,
+          tableId: MEMBERS_ID,
+          queries: [
+            Query.equal("workspaceId", workspaceId),
+          ],
+        }),
+
+        getMember({
+          tablesDB,
+          userId: user.$id,
+          workspaceId,
+        }),
+      ]);
+
+      return c.json({
+        data: {
+          $id: workspace.$id,
+          name: workspace.name,
+          imageUrl: workspace.imageUrl ?? null,
+          memberCount: members.total,
+          isMember: Boolean(currentMember),
+        },
+      });
+    }
+  )
 
   .post(
     "/",

@@ -102,8 +102,6 @@ export const EditWorkspaceForm = ({
           router.push(
             `/workspaces/${data?.$id ?? initialValues.$id}`
           );
-
-          router.refresh();
         },
       }
     );

@@ -5,7 +5,7 @@ interface PageErrorProps {
 }
 
 export const PageError = ({
-  message = "Something went wrong",
+  message = "Something went wrong while loading this page. Please try again.",
 }: PageErrorProps) => {
   return (
     <div
@@ -18,7 +18,7 @@ export const PageError = ({
         </div>
 
         <h2 className="text-sm font-semibold text-foreground">
-          Something went wrong
+          Unable to load this page
         </h2>
 
         <p className="mt-1.5 text-sm leading-6 text-muted-foreground">

@@ -132,6 +132,46 @@ const app = new Hono()
     }
   )
 
+  .get(
+    "/:projectId",
+    sessionMiddleware,
+    async (c) => {
+      const user = c.get("user");
+      const tablesDB = c.get("tablesDB");
+
+      const { projectId } = c.req.param();
+
+      const project = await tablesDB.getRow<Project>({
+        databaseId: DATABASE_ID,
+        tableId: PROJECTS_ID,
+        rowId: projectId
+      });
+
+      const member = await getMember({
+        tablesDB,
+        workspaceId: project.workspaceId,
+        userId: user.$id
+      });
+
+      if (!member) {
+        return c.json(
+          {
+            error: "You don't have access to this project"
+          },
+          403
+        );
+      }
+
+      return c.json({
+        data: {
+          $id: project.$id,
+          name: project.name,
+          imageUrl: project.imageUrl
+        }
+      });
+    }
+  )
+
   .patch(
     "/:projectId",
     sessionMiddleware,

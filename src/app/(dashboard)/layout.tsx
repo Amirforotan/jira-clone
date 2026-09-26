@@ -1,5 +1,7 @@
+import { EditTaskModal } from "@/features/tasks/components/edit-task-modal";
 import { CreateWorkspaceModal } from "@/features/workspaces/components/create-workspace-modal";
 import { CreateProjectModal } from "@/features/projects/components/create-project-modal";
+import { CreateTaskModal } from "@/features/tasks/components/create-task-modal";
 
 import { Navbar } from "@/components/navbar";
 import { Sidebar } from "@/components/sidebar";
@@ -15,6 +17,8 @@ const DashboardLayout = ({
     <div className="min-h-screen bg-background">
       <CreateWorkspaceModal />
       <CreateProjectModal />
+      <CreateTaskModal />
+      <EditTaskModal />
       <div className="flex min-h-screen w-full">
         {/* Desktop Sidebar */}
         <div className="fixed inset-y-0 left-0 z-40 hidden w-66 lg:block">

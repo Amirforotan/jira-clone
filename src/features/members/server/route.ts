@@ -8,7 +8,7 @@ import { DATABASE_ID, MEMBERS_ID, WORKSPACES_ID } from "@/config";
 import { sessionMiddleware } from "@/lib/session-middleware";
 
 import { getMember } from "../utils";
-import { MemberRole } from "../types/types";
+import { Member, MemberRole } from "../types/types";
 
 const app = new Hono()
   .get(
@@ -46,7 +46,7 @@ const app = new Hono()
       const currentUserIsOwner =
         workspace.userId === user.$id;
 
-      const members = await tablesDB.listRows({
+      const members = await tablesDB.listRows<Member>({
         databaseId: DATABASE_ID,
         tableId: MEMBERS_ID,
         queries: [

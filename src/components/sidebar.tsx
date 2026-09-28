@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -26,7 +27,9 @@ export const Sidebar = () => {
 
       {/* Workspace */}
       <div className="px-3 pt-7">
-        <WorkspaceSwitcher />
+        <Suspense fallback={null}>
+          <WorkspaceSwitcher />
+        </Suspense>
       </div>
 
       {/* Navigation */}
@@ -35,7 +38,9 @@ export const Sidebar = () => {
       </div>
 
       <div className="px-3 pt-7">
-        <Projects />
+        <Suspense fallback={null}>
+          <Projects />
+        </Suspense>
       </div>
     </aside>
   );

@@ -20,6 +20,7 @@ import { DataKanban } from "./data-kanban";
 import { DataCalendar } from "./data-calendar";
 
 import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
+import { useProjectId } from "@/features/projects/hooks/use-project-id";
 
 import { useGetTasks } from "../api/use-get-tasks";
 import { useBulkUpdateTask } from "../api/use-bulk-update-task";
@@ -47,6 +48,7 @@ export const TaskViewSwitcher = ({
   });
 
   const workspaceId = useWorkspaceId();
+  const paramProjectId = useProjectId();
   const { open } = useCreateTaskModal();
 
   const { mutate: bulkUpdate } = useBulkUpdateTask();
@@ -56,7 +58,7 @@ export const TaskViewSwitcher = ({
     isLoading: isLoadingTask
   } = useGetTasks({
     workspaceId,
-    projectId,
+    projectId: paramProjectId || projectId,
     assigneeId,
     status,
     dueDate,

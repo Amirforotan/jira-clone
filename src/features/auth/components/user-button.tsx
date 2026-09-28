@@ -195,7 +195,7 @@ export const UserButton = () => {
         {/* Logout */}
         <div className="p-2">
           <DropdownMenuItem
-            onClick={() => logout()}
+            onClick={() => logout({})}
             className="group flex h-10 cursor-pointer items-center rounded-lg px-2.5 text-red-600 outline-none transition-colors focus:bg-red-50 focus:text-red-700 data-highlighted:bg-red-50 data-highlighted:text-red-700"
           >
             <div className="flex size-8 items-center justify-center rounded-md bg-red-50 transition-colors group-hover:bg-red-100">
